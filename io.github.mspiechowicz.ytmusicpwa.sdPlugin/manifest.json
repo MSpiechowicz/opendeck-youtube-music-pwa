@@ -2,7 +2,7 @@
   "Name": "YouTube Music PWA",
   "Description": "Control the YouTube Music web app (PWA) from OpenDeck: play/pause with cover art and track progress, previous, next and playlists. Offers the install if the app is missing. Linux, zero dependencies.",
   "Author": "frogius",
-  "Version": "1.0.0",
+  "Version": "1.0.1",
   "Icon": "icon",
   "Category": "YouTube Music",
   "CategoryIcon": "icon",
