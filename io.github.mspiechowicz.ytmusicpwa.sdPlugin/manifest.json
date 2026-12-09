@@ -1,0 +1,99 @@
+{
+  "Name": "YouTubeMusicPWA",
+  "Description": "Control the YouTube Music web app (PWA) from OpenDeck: play/pause with cover art and track progress, previous, next and playlists. Offers the install if the app is missing. Linux, zero dependencies.",
+  "Author": "frogius",
+  "Version": "1.0.0",
+  "Icon": "icon",
+  "Category": "YouTube Music",
+  "CategoryIcon": "icon",
+  "SDKVersion": 2,
+  "CodePath": "run.sh",
+  "CodePathLin": "run.sh",
+  "Software": {
+    "MinimumVersion": "6.0"
+  },
+  "OS": [
+    {
+      "Platform": "linux",
+      "MinimumVersion": "0"
+    }
+  ],
+  "Actions": [
+    {
+      "Name": "Play / Pause",
+      "UUID": "io.github.mspiechowicz.ytmusicpwa.playpause",
+      "Icon": "icons/playpause",
+      "Tooltip": "Play or pause. Shows the song's cover art, with the track progress running round the border.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Image": "icons/key-playpause",
+          "Title": "",
+          "ShowTitle": false
+        }
+      ],
+      "PropertyInspectorPath": "pi/inspector.html"
+    },
+    {
+      "Name": "Previous",
+      "UUID": "io.github.mspiechowicz.ytmusicpwa.previous",
+      "Icon": "icons/previous",
+      "Tooltip": "Previous track.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Image": "icons/key-previous",
+          "Title": "",
+          "ShowTitle": false
+        }
+      ],
+      "PropertyInspectorPath": "pi/inspector.html"
+    },
+    {
+      "Name": "Next",
+      "UUID": "io.github.mspiechowicz.ytmusicpwa.next",
+      "Icon": "icons/next",
+      "Tooltip": "Next track.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Image": "icons/key-next",
+          "Title": "",
+          "ShowTitle": false
+        }
+      ],
+      "PropertyInspectorPath": "pi/inspector.html"
+    },
+    {
+      "Name": "Playlists",
+      "UUID": "io.github.mspiechowicz.ytmusicpwa.playlists",
+      "Icon": "icons/playlists",
+      "Tooltip": "Opens your playlists in YouTube Music.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Image": "icons/key-playlists",
+          "Title": "",
+          "ShowTitle": false
+        }
+      ],
+      "PropertyInspectorPath": "pi/inspector.html"
+    }
+  ]
+}

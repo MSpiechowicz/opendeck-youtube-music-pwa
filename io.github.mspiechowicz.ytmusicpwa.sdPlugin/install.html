@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Install YouTube Music</title>
+<style>
+  :root { color-scheme: dark; }
+  /* everything is sized in em off one root size that follows the window: readable in a
+     small window, filling a big one, capped so it never gets silly */
+  html { height: 100%; font-size: clamp(13px, 2.3vmin, 26px); }
+  body { height: 100%; margin: 0; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 40%, #2a1119 0%, #160f14 60%); color: #e8eaed; font: 1rem/1.45 system-ui, sans-serif; overflow: hidden; }
+  .card { width: min(27em, 92vw); text-align: center; }
+  .badge { width: 6.2em; height: 6.2em; display: block; margin: 0 auto 1.1em; filter: drop-shadow(0 0.4em 1.4em rgba(255, 31, 69, 0.35)); }
+  h1 { font-size: 1.75em; line-height: 1.2; margin: 0 0 0.35em; }
+  p { color: #9aa0a6; font-size: 1.05em; margin: 0 0 1.5em; }
+  button { font: inherit; font-weight: 700; font-size: 1.15em; color: #fff; background: #ff1f45; border: 0; border-radius: 999px; padding: 0.6em 2.2em; cursor: pointer; }
+  button:hover { background: #ff3d5f; }
+  button:disabled { background: #4a4d55; cursor: default; }
+  .msg { min-height: 1.45em; margin-top: 1em; font-size: 0.95em; color: #9aa0a6; }
+  .ok { color: #3ddc84; font-weight: 700; }
+  .err { color: #ffb74d; }
+  a { color: #ff8197; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <svg class="badge" viewBox="0 0 96 96" aria-hidden="true">
+      <circle cx="48" cy="48" r="46" fill="#ff1f45"/>
+      <circle cx="48" cy="48" r="32" fill="none" stroke="#fff" stroke-width="4"/>
+      <polygon points="40,34 61,48 40,62" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    </svg>
+    <h1>Install YouTube Music</h1>
+    <p>Install the app once and your deck keys are ready.</p>
+    <button id="go">Install</button>
+    <div class="msg" id="msg"></div>
+  </div>
+<script>
+// YouTube Music's manifest has no "id", so its app id is its start_url.
+const INSTALL_URL = "https://music.youtube.com/";
+const MANIFEST_URL = "https://music.youtube.com/manifest.webmanifest";
+const MANIFEST_ID = "https://music.youtube.com/?source=pwa";
+// Chrome changed the call: newer builds take { manifest, manifestId }, earlier origin-trial
+// builds took (installUrl, manifestId). A wrong shape fails with TypeError at once, before
+// any dialog, so try the new shape and fall back to the old one.
+async function installApp() {
+  try { return await navigator.install({ manifest: MANIFEST_URL, manifestId: MANIFEST_ID }); }
+  catch (e) { if (e && e.name === "TypeError") return await navigator.install(INSTALL_URL, MANIFEST_ID); throw e; }
+}
+const $ = (id) => document.getElementById(id);
+// No install support here (older browser): tell the plugin, which shows a desktop
+// notification with the steps, and continue on music.youtube.com itself.
+const fallback = (why) => {
+  $("go").disabled = true;
+  $("msg").textContent = why + " Opening music.youtube.com…";
+  $("msg").className = "msg err";
+  fetch("/unsupported", { method: "POST" }).catch(() => {}).finally(() => setTimeout(() => location.replace(INSTALL_URL), 1200));
+};
+if (typeof navigator.install !== "function") fallback("This browser can't install apps from here.");
+$("go").addEventListener("click", async () => {
+  $("go").disabled = true;
+  $("msg").className = "msg";
+  $("msg").textContent = "Waiting for the browser…";
+  try {
+    await installApp();
+    // The promise resolves when the dialog is accepted, while Chrome is still installing:
+    // wait until the plugin sees the installed app before saying it's done.
+    $("go").textContent = "Installing…";
+    $("msg").textContent = "";
+    const until = Date.now() + 120000;
+    while (Date.now() < until) {
+      const r = await fetch("/status", { cache: "no-store" }).then((x) => x.json()).catch(() => ({}));
+      if (r.done) break;
+      await new Promise((res) => setTimeout(res, 1000));
+    }
+    $("go").textContent = "Installed";
+    $("msg").innerHTML = '<span class="ok">Installed.</span> Your deck keys are ready.';
+    fetch("/installed", { method: "POST" }).catch(() => {});
+    // Chrome's own "Installed" dialog belongs to this window: stay open until the app is,
+    // so its "Open in app" button keeps working, then close.
+    for (let i = 0; i < 600; i++) {
+      const r = await fetch("/status", { cache: "no-store" }).then((x) => x.json()).catch(() => null);
+      if (!r) break;
+      if (r.open) { setTimeout(() => window.close(), 1500); break; }
+      await new Promise((res) => setTimeout(res, 1000));
+    }
+  } catch (e) {
+    $("go").disabled = false;
+    if (e && e.name === "AbortError") { $("msg").textContent = "Install cancelled. Press Install to try again."; return; }
+    fallback("The browser couldn't install it from here (" + (e && e.name ? e.name : "error") + ").");
+  }
+});
+</script>
+</body>
+</html>

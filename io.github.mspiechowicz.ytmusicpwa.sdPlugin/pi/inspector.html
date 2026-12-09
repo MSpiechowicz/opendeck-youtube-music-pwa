@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>YouTube Music PWA</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 10px 12px; font: 13px/1.45 system-ui, sans-serif; color: #e8eaed; background: transparent; }
+  .lbl { color: #9aa0a6; margin: 12px 0 6px; }
+  .lbl:first-child { margin-top: 2px; }
+  .card { background: #1b1d22; border: 1px solid #2a2e36; border-radius: 8px; padding: 9px 11px; }
+  .ok { color: #3ddc84; font-weight: 700; }
+  .bad { color: #ffb74d; font-weight: 700; }
+  .muted { color: #9aa0a6; }
+  .btn { border: 1px solid #3a3f4b; background: #23262e; color: #e8eaed; border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; margin-top: 8px; }
+  .btn:hover { border-color: #ff4060; }
+  .btn.primary { background: #ff4060; border-color: #ff4060; color: #fff; font-weight: 700; }
+  ol { margin: 6px 0 0; padding-left: 18px; }
+  li { margin: 2px 0; }
+  .hint { color: #7d838b; font-size: 12px; margin-top: 8px; }
+  input[type=text] { box-sizing: border-box; width: 100%; background: #13151a; color: #e8eaed; border: 1px solid #3a3f4b; border-radius: 6px; padding: 6px 8px; font: inherit; margin-top: 8px; }
+  input:focus { outline: none; border-color: #ff4060; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .err { color: #ff8a80; }
+</style>
+</head>
+<body>
+  <div class="lbl">YouTube Music app</div>
+  <div class="card" id="app">Checking…</div>
+
+  <div id="installBox" hidden>
+    <div class="lbl">Install it</div>
+    <div class="card">
+      <ol>
+        <li>Press <b>Open YouTube Music</b> below (or any key of this plugin): the site opens in Chrome or Chromium.</li>
+        <li>Sign in, then click the <b>install icon</b> at the right end of the address bar (or find <i>Install</i> in the browser's ⋮ menu).</li>
+        <li>That's it: the keys switch over within a few seconds.</li>
+      </ol>
+      <button class="btn primary" id="install">Open YouTube Music</button>
+      <div class="hint" id="installMsg"></div>
+    </div>
+  </div>
+
+  <div id="nowBox" hidden>
+    <div class="lbl">Now playing</div>
+    <div class="card" id="now"></div>
+    <button class="btn" id="open">Show YouTube Music</button>
+  </div>
+
+  <div id="plBox" hidden>
+    <div class="lbl">Playlist for this key</div>
+    <div class="card">
+      <div class="muted" id="plNow">No playlist saved: with nothing loaded, the key just shows the app.</div>
+      <input type="text" id="plLink" placeholder="Paste a playlist link, e.g. music.youtube.com/playlist?list=…" autocomplete="off" />
+      <input type="text" id="plName" maxlength="40" placeholder="Name on the key (optional)" autocomplete="off" />
+      <div class="row">
+        <button class="btn primary" id="plSave">Save</button>
+        <button class="btn" id="plLiked">Liked music</button>
+        <button class="btn" id="plClear">Clear</button>
+      </div>
+      <div class="hint" id="plMsg">In YouTube Music, open the playlist, then ⋮ → <i>Share</i> → <i>Copy link</i>. It stays saved until you change it. When a song is already loaded, the key pauses and resumes it.</div>
+    </div>
+  </div>
+
+  <div class="lbl">Keys</div>
+  <div class="card muted" id="keyInfo"></div>
+  <div class="hint" id="kde"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let ws = null, uuid = "", action = "";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const INFO = {
+  playpause: "<b>Play / Pause</b>: pauses or resumes the song that's loaded. With nothing loaded it starts this key's saved playlist (or shows the app if none is saved). Shows the song's cover art; the border fills with the track's progress.",
+  previous: "<b>Previous</b>: goes back a track. If the app is closed, the key opens it.",
+  next: "<b>Next</b>: skips to the next track. If the app is closed, the key opens it.",
+  playlists: "<b>Playlists</b>: opens your playlists. If music is playing they open in a second window so the music keeps going (a later press brings that window back); otherwise the app's window switches to them.",
+};
+function sendToPlugin(p) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ event: "sendToPlugin", action, context: uuid, payload: p })); }
+
+function show(s) {
+  if (s.installed) {
+    $("app").innerHTML = `<span class="ok">Installed</span> <span class="muted">· ${esc(s.app.name)} (${esc(s.app.browser)})</span>`;
+  } else {
+    $("app").innerHTML = `<span class="bad">Not installed</span><div class="muted">The keys show “Install app” until it is.</div>`;
+  }
+  $("installBox").hidden = s.installed;
+  $("nowBox").hidden = !s.installed;
+  $("now").innerHTML = s.playing
+    ? `<b>${esc(s.playing.title)}</b><div class="muted">${esc(s.playing.artist || "")} · ${esc(s.playing.status === "Playing" ? "playing" : "paused")}</div>`
+    : `<span class="muted">Nothing playing.</span>`;
+  $("kde").textContent = s.kde ? "" : "Not on KDE Plasma: the plugin can't see or bring up the app's window, so Playlists always opens a new window.";
+}
+
+function showPlaylist(st) {
+  const id = st && st.playlist;
+  $("plNow").innerHTML = id
+    ? `Saved: <b>${esc(st.playlistName || (id === "LM" ? "Liked music" : id))}</b>. With nothing loaded, the key starts it.`
+    : "No playlist saved: with nothing loaded, the key just shows the app.";
+  if (document.activeElement !== $("plName")) $("plName").value = (st && st.playlistName) || "";
+}
+function savePlaylist(link, name) { $("plMsg").classList.remove("err"); sendToPlugin({ type: "playlist", playlist: link, playlistName: name }); }
+$("plSave").addEventListener("click", () => savePlaylist($("plLink").value, $("plName").value));
+$("plLiked").addEventListener("click", () => savePlaylist("LM", $("plName").value || "Liked music"));
+$("plClear").addEventListener("click", () => { $("plLink").value = ""; savePlaylist("", ""); });
+$("install").addEventListener("click", () => sendToPlugin({ type: "install" }));
+$("open").addEventListener("click", () => sendToPlugin({ type: "open" }));
+
+function connectElgatoStreamDeckSocket(inPort, inUUID, inRegisterEvent, inInfo, inActionInfo) {
+  uuid = inUUID;
+  let info = {};
+  try { info = typeof inActionInfo === "string" ? JSON.parse(inActionInfo) : inActionInfo || {}; } catch {}
+  action = info.action || "";
+  $("keyInfo").innerHTML = INFO[action.split(".").pop()] || "";
+  $("plBox").hidden = action.split(".").pop() !== "playpause";
+  showPlaylist(info.payload && info.payload.settings);
+  ws = new WebSocket("ws://127.0.0.1:" + inPort);
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ event: inRegisterEvent, uuid: inUUID }));
+    sendToPlugin({ type: "status" });
+    setInterval(() => sendToPlugin({ type: "status" }), 3000);
+  };
+  ws.onmessage = (e) => {
+    let m; try { m = JSON.parse(e.data); } catch { return; }
+    if (m.event !== "sendToPropertyInspector" || !m.payload) return;
+    if (m.payload.type === "status") { show(m.payload); showPlaylist(m.payload.settings); }
+    else if (m.payload.type === "playlistSaved") {
+      if (m.payload.ok) { $("plLink").value = ""; showPlaylist(m.payload.settings); $("plMsg").textContent = "Saved."; }
+      else { $("plMsg").textContent = "That doesn't look like a playlist link. Copy it from YouTube Music: ⋮ → Share → Copy link."; $("plMsg").classList.add("err"); }
+    }
+    else if (m.payload.type === "installOpened")
+      $("installMsg").textContent = m.payload.ok ? `Opened in ${m.payload.browser || "your browser"}. Install it from there.` : "Couldn't open a browser. Visit music.youtube.com in Chrome or Chromium.";
+  };
+}
+</script>
+</body>
+</html>
