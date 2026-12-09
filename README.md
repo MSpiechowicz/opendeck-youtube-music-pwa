@@ -1,6 +1,6 @@
 # opendeck-youtube-music-pwa
 
-**YouTubeMusicPWA** is a plugin for [OpenDeck](https://github.com/nekename/OpenDeck) that controls the YouTube Music web app (the PWA you install from Chrome or another Chromium browser) from your Stream Deck keys. It runs on Linux with no dependencies beyond plain Node.js ≥ 22.
+**YouTube Music PWA** is a plugin for [OpenDeck](https://github.com/nekename/OpenDeck) that controls the YouTube Music web app (the PWA you install from Chrome or another Chromium browser) from your Stream Deck keys. It runs on Linux with no dependencies beyond plain Node.js ≥ 22.
 
 ![keys: play/pause with cover art and progress, previous, next, playlists, and the install key](docs/keys.png)
 
