@@ -55,7 +55,8 @@ Finding and closing windows needs KDE Plasma (see below). On other desktops the 
 
 ### Option A: from the zip
 
-1. **Download the zip** from the link above (it always points to the latest release).
+1. **Download the zip:** [`YouTubeMusicPWA.zip`](https://github.com/MSpiechowicz/opendeck-youtube-music-pwa/releases/latest/download/YouTubeMusicPWA.zip).
+   It always points to the latest release. The [Releases page](https://github.com/MSpiechowicz/opendeck-youtube-music-pwa/releases/latest) has the version number, release notes and older versions.
 2. **Install it in OpenDeck:** go to **Plugins → Install from file** and pick the downloaded zip. Don't unpack it first.
 3. **Put it on keys:** find the **YouTube Music** category in the action list and drag **Play / Pause**, **Previous**, **Next** and **Playlists** onto keys. You don't need to restart anything.
 
@@ -82,7 +83,7 @@ setsid opendeck >/dev/null 2>&1 &
 Every push to `main` that changes the plugin folder (or `build-zip.sh`) builds a release: [`.github/workflows/release.yml`](.github/workflows/release.yml) picks the next version from the [Conventional Commits](https://www.conventionalcommits.org/) messages since the last tag (`fix:` bumps the patch number, `feat:` the minor one). It writes the version into `manifest.json`, then builds the zip and publishes it as a GitHub Release.
 
 ```bash
-./build-zip.sh                  # dist/<Name>.zip (the version comes from manifest.json)
+./build-zip.sh                  # dist/YouTubeMusicPWA.zip (the version comes from manifest.json)
 tools/make-icons.sh             # renders every icon SVG to PNG (1x + @2x) and docs/store-icon.png
 python3 tools/next-version.py   # prints the version the next release would get
 ```
@@ -91,7 +92,7 @@ python3 tools/next-version.py   # prints the version the next release would get
 
 ```
 ├── .github/workflows/release.yml # auto version + zip + GitHub Release on push to main
-├── build-zip.sh                 # packages the plugin into dist/<Name>.zip
+├── build-zip.sh                 # packages the plugin into dist/YouTubeMusicPWA.zip
 ├── docs/                        # key sheet, store icon
 ├── tools/                       # next-version.py, make-icons.sh
 └── io.github.mspiechowicz.ytmusicpwa.sdPlugin/
