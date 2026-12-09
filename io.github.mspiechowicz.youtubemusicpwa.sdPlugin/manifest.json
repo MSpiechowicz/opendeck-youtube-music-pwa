@@ -7,8 +7,11 @@
   "Category": "YouTube Music",
   "CategoryIcon": "icon",
   "SDKVersion": 2,
-  "CodePath": "run.sh",
-  "CodePathLin": "run.sh",
+  "CodePaths": {
+    "x86_64-unknown-linux-gnu": "x86_64-unknown-linux-gnu/bin/youtubemusicpwa",
+    "aarch64-unknown-linux-gnu": "aarch64-unknown-linux-gnu/bin/youtubemusicpwa"
+  },
+  "CodePathLin": "x86_64-unknown-linux-gnu/bin/youtubemusicpwa",
   "Software": {
     "MinimumVersion": "6.0"
   },

@@ -1,6 +1,6 @@
 # opendeck-youtube-music-pwa
 
-**YouTube Music PWA** is a plugin for [OpenDeck](https://github.com/nekename/OpenDeck) that controls the YouTube Music web app (the PWA you install from Chrome or another Chromium browser) from your Stream Deck keys. It runs on Linux with no dependencies beyond plain Node.js ≥ 22.
+**YouTube Music PWA** is a plugin for [OpenDeck](https://github.com/nekename/OpenDeck) that controls the YouTube Music web app (the PWA you install from Chrome or another Chromium browser) from your Stream Deck keys. It is a small native Linux binary with no runtime dependencies.
 
 ![keys: play/pause with cover art and progress, previous, next, playlists, and the install key](docs/keys.png)
 
@@ -40,12 +40,12 @@ Finding and closing windows needs KDE Plasma (see below). On other desktops the 
 
 - **Finding the app:** Chromium browsers write a `.desktop` file for every installed web app, with `--app-id=…` in its `Exec=` line. YouTube Music's app id is the same in every Chromium browser and profile, so the plugin finds the app however it was installed.
 - **Playback:** through **MPRIS**, the standard Linux media-control interface, which Chromium browsers support. The plugin calls it with `busctl`, part of systemd. Chromium exposes one player for the whole browser, following its active media session. If a YouTube video is playing in a normal browser tab, the keys control that tab instead. Chromium usually passes on only the window title for the installed app: the plugin shows the song name from it, but has no artist or cover art to show. The key then uses the app's own icon instead.
+- **The plugin** is a Rust binary built on the [`openaction`](https://crates.io/crates/openaction) crate, which handles the OpenAction WebSocket protocol.
 - **Windows (KDE Plasma):** on Wayland a background program can't see or raise other apps' windows. The plugin asks KWin over D-Bus: its window search finds the app's windows, and a short temporary KWin script focuses or closes them.
 
 ## Requirements
 
-- Linux + OpenDeck ≥ 6.0
-- Node.js ≥ 22 on the system (built-in WebSocket client; override the path with the `YTMUSIC_NODE` env var)
+- Linux (x86_64 or aarch64, glibc ≥ 2.35) + OpenDeck ≥ 6.0
 - A Chromium-based browser (Chrome, Chromium, Brave, Edge, Vivaldi) to install YouTube Music as an app. Firefox can't install web apps.
 - `busctl` (systemd), which is on virtually every desktop distro.
 - optional: `notify-send` (libnotify) for the install notifications.
@@ -62,9 +62,12 @@ Finding and closing windows needs KDE Plasma (see below). On other desktops the 
 
 ### Option B: from source (git clone)
 
+Needs a Rust toolchain ([rustup](https://rustup.rs)).
+
 ```bash
 git clone https://github.com/MSpiechowicz/opendeck-youtube-music-pwa.git
 cd opendeck-youtube-music-pwa
+./build-zip.sh   # builds the binary and copies it into the plugin folder
 ln -s "$PWD/io.github.mspiechowicz.youtubemusicpwa.sdPlugin" ~/.config/opendeck/plugins/
 pkill -x opendeck || true
 setsid opendeck >/dev/null 2>&1 &
@@ -80,11 +83,10 @@ Up to 1.0 the plugin ID was `io.github.mspiechowicz.ytmusicpwa`. It is now `io.g
 
 - **The keys say "Install app" but YouTube Music is installed:** the plugin didn't find a `.desktop` file for it. Look for `~/.local/share/applications/*cinhimbnkkaeohfgghhklpknlkffjgod*.desktop`. If it's missing, reinstall the app from the browser.
 - **Play / Pause does nothing:** check that the browser exposes media controls with `busctl --user list | grep mpris`; a `chromium.instance…` entry should be listed. Something must be loaded in YouTube Music first.
-- **The keys stay on their default images:** the plugin couldn't find Node.js ≥ 22. Check `node --version`, or start OpenDeck with `YTMUSIC_NODE=/path/to/node`.
 
 ## Releases (automatic)
 
-Every push to `main` that changes the plugin folder (or `build-zip.sh`) builds a release: [`.github/workflows/release.yml`](.github/workflows/release.yml) picks the next version from the [Conventional Commits](https://www.conventionalcommits.org/) messages since the last tag (`fix:` bumps the patch number, `feat:` the minor one). It writes the version into `manifest.json`, then builds the zip and publishes it as a GitHub Release.
+Every push to `main` that changes the plugin folder, the Rust sources (or `build-zip.sh`) tests the plugin, builds the binaries for x86_64 and aarch64 and makes a release: [`.github/workflows/release.yml`](.github/workflows/release.yml) picks the next version from the [Conventional Commits](https://www.conventionalcommits.org/) messages since the last tag (`fix:` bumps the patch number, `feat:` the minor one). It writes the version into `manifest.json`, then builds the zip and publishes it as a GitHub Release.
 
 ```bash
 ./build-zip.sh                  # dist/YouTubeMusicPWA.zip (the version comes from manifest.json)
@@ -95,18 +97,23 @@ python3 tools/next-version.py   # prints the version the next release would get
 ## Repo layout
 
 ```
-├── .github/workflows/release.yml # auto version + zip + GitHub Release on push to main
-├── build-zip.sh                 # packages the plugin into dist/YouTubeMusicPWA.zip
+├── .github/workflows/release.yml # test, build, auto version + zip + GitHub Release on push to main
+├── Cargo.toml / Cargo.lock      # Rust package
+├── src/
+│   ├── main.rs                  # OpenAction actions, key state, polling, playlists swap
+│   ├── ytm.rs                   # finding the PWA, launching, install page, MPRIS via busctl
+│   ├── install.html             # the one-button install page (built into the binary)
+│   ├── kwin.rs                  # KDE: list / focus / close the app's windows
+│   ├── raster.rs                # optional rsvg-convert downscaling of cover art
+│   ├── render.rs                # key frames (SVG)
+│   └── sys.rs                   # environment helpers: clean desktop env, PATH, base64
+├── tests/protocol.rs            # fake OpenDeck driving the real binary with a stub app
+├── build-zip.sh                 # builds the binary and packages dist/YouTubeMusicPWA.zip
 ├── docs/                        # key sheet, store icon
 ├── tools/                       # next-version.py, make-icons.sh
 └── io.github.mspiechowicz.youtubemusicpwa.sdPlugin/
     ├── manifest.json            # plugin + the four actions
-    ├── run.sh                   # launcher: finds Node ≥ 22, scrubs AppImage/Flatpak env
-    ├── plugin.js                # SDK v2 protocol, key state, actions, playlists swap
-    ├── ytm.js                   # finding the PWA, launching, install page, MPRIS via busctl
-    ├── kwin.js                  # KDE: list / focus / close the app's windows
-    ├── raster.js                # optional rsvg-convert downscaling of cover art
-    ├── render.js                # key frames (SVG)
+    ├── <target>/bin/youtubemusicpwa  # the binary (built, not in git)
     ├── pi/inspector.html        # settings panel: status, now playing, install steps
     ├── icon.svg / icon.png      # plugin icon (+ @2x)
     └── icons/                   # action list icons + default key images (SVG + PNG)

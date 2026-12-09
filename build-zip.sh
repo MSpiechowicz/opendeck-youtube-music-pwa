@@ -2,9 +2,18 @@
 # Packages the plugin into dist/<Name without spaces>.zip, ready for OpenDeck: Plugins -> Install
 # from file (the zip must contain the .sdPlugin folder at its root — that is what
 # OpenDeck's zip extractor looks for). The version comes from manifest.json.
+#
+# First it builds the plugin binary for this machine and puts it in
+# <plugin>/<target>/bin/. CI builds every target itself and sets SKIP_BUILD=1.
 set -e
 cd "$(dirname "$0")"
 SRC="$(ls -d *.sdPlugin | head -n1)"
+if [ -z "$SKIP_BUILD" ]; then
+  cargo build --release --locked
+  TARGET="$(rustc -vV | sed -n 's/^host: //p')"
+  mkdir -p "$SRC/$TARGET/bin"
+  cp target/release/youtubemusicpwa "$SRC/$TARGET/bin/youtubemusicpwa"
+fi
 NAME="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['Name'].replace(' ', ''))" "$SRC/manifest.json")"
 OUT="dist/$NAME.zip"
 mkdir -p dist
