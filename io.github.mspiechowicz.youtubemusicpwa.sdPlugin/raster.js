@@ -9,7 +9,7 @@ const os = require("node:os");
 const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
 
-const CACHE = path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "opendeck-ytmusicpwa");
+const CACHE = path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "opendeck-youtubemusicpwa");
 let bin;
 function rsvg() {
   if (bin !== undefined) return bin;

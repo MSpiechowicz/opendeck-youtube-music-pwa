@@ -65,12 +65,16 @@ Finding and closing windows needs KDE Plasma (see below). On other desktops the 
 ```bash
 git clone https://github.com/MSpiechowicz/opendeck-youtube-music-pwa.git
 cd opendeck-youtube-music-pwa
-ln -s "$PWD/io.github.mspiechowicz.ytmusicpwa.sdPlugin" ~/.config/opendeck/plugins/
+ln -s "$PWD/io.github.mspiechowicz.youtubemusicpwa.sdPlugin" ~/.config/opendeck/plugins/
 pkill -x opendeck || true
 setsid opendeck >/dev/null 2>&1 &
 ```
 
-> The folder is named after the plugin UUID (`io.github.mspiechowicz.ytmusicpwa`), because OpenDeck requires the directory name to match the UUID in `manifest.json`.
+> The folder is named after the plugin UUID (`io.github.mspiechowicz.youtubemusicpwa`), because OpenDeck requires the directory name to match the UUID in `manifest.json`.
+
+### Upgrading from 1.x
+
+Up to 1.0 the plugin ID was `io.github.mspiechowicz.ytmusicpwa`. It is now `io.github.mspiechowicz.youtubemusicpwa`, to match the plugin's name, so OpenDeck treats it as a separate plugin: put the keys on your deck again after installing, then remove the old **YouTube Music PWA** entry on OpenDeck's **Plugins** page.
 
 ### Troubleshooting
 
@@ -95,7 +99,7 @@ python3 tools/next-version.py   # prints the version the next release would get
 ├── build-zip.sh                 # packages the plugin into dist/YouTubeMusicPWA.zip
 ├── docs/                        # key sheet, store icon
 ├── tools/                       # next-version.py, make-icons.sh
-└── io.github.mspiechowicz.ytmusicpwa.sdPlugin/
+└── io.github.mspiechowicz.youtubemusicpwa.sdPlugin/
     ├── manifest.json            # plugin + the four actions
     ├── run.sh                   # launcher: finds Node ≥ 22, scrubs AppImage/Flatpak env
     ├── plugin.js                # SDK v2 protocol, key state, actions, playlists swap

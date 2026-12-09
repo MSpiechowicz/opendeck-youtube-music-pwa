@@ -9,7 +9,7 @@ const path = require("node:path");
 const os = require("node:os");
 const { execFile } = require("node:child_process");
 
-const CACHE = path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "opendeck-ytmusicpwa");
+const CACHE = path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "opendeck-youtubemusicpwa");
 const GDBUS = ["/usr/bin/gdbus", "/bin/gdbus"].find((p) => fs.existsSync(p)) || null;
 const available = () => /KDE/i.test(process.env.XDG_CURRENT_DESKTOP || "") && !!process.env.DBUS_SESSION_BUS_ADDRESS && !!GDBUS;
 
@@ -40,7 +40,7 @@ async function windows(ids) {
 let seq = 0;
 async function runScript(body, keepMs = 0) {
   if (!available()) return false;
-  const name = `ytmusicpwa-${process.pid}-${++seq}`;
+  const name = `youtubemusicpwa-${process.pid}-${++seq}`;
   const file = path.join(CACHE, name + ".js");
   try { fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(file, body); } catch { return false; }
   const out = await gdbus(["--object-path", "/Scripting", "--method", "org.kde.kwin.Scripting.loadScript", file, name]);

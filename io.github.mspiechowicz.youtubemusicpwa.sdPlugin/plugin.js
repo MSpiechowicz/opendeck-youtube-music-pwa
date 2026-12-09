@@ -11,9 +11,9 @@ const raster = require("./raster.js");
 
 const args = {};
 for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^-+/, "")] = process.argv[i + 1];
-const log = (...m) => console.error("[ytmusicpwa]", ...m);
+const log = (...m) => console.error("[youtubemusicpwa]", ...m);
 
-const PREFIX = "io.github.mspiechowicz.ytmusicpwa.";
+const PREFIX = "io.github.mspiechowicz.youtubemusicpwa.";
 const ACTIONS = ["playpause", "previous", "next", "playlists"];
 const TICK_MS = 66;        // while a press animation runs
 const POLL_MS = 1000;      // player state
@@ -274,7 +274,7 @@ function tick(now = Date.now()) {
 
 function connect() {
   if (!args.port || !args.pluginUUID || !args.registerEvent) {
-    console.error("ytmusicpwa: missing -port / -pluginUUID / -registerEvent");
+    console.error("youtubemusicpwa: missing -port / -pluginUUID / -registerEvent");
     process.exit(1);
   }
   ws = new WebSocket(`ws://127.0.0.1:${args.port}`);

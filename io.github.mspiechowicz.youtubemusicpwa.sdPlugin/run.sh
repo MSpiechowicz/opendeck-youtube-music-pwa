@@ -14,7 +14,7 @@ if [ -z "$NODE" ]; then
 fi
 [ -z "$NODE" ] && NODE="$(command -v node 2>/dev/null)"
 if [ -z "$NODE" ]; then
-  echo "ytmusicpwa: node not found (set YTMUSIC_NODE)" >&2
+  echo "youtubemusicpwa: node not found (set YTMUSIC_NODE)" >&2
   exit 1
 fi
 

@@ -21,7 +21,7 @@
   "Actions": [
     {
       "Name": "Play / Pause",
-      "UUID": "io.github.mspiechowicz.ytmusicpwa.playpause",
+      "UUID": "io.github.mspiechowicz.youtubemusicpwa.playpause",
       "Icon": "icons/playpause",
       "Tooltip": "Play or pause. Shows the song's cover art, with the track progress running round the border.",
       "Controllers": [
@@ -40,7 +40,7 @@
     },
     {
       "Name": "Previous",
-      "UUID": "io.github.mspiechowicz.ytmusicpwa.previous",
+      "UUID": "io.github.mspiechowicz.youtubemusicpwa.previous",
       "Icon": "icons/previous",
       "Tooltip": "Previous track.",
       "Controllers": [
@@ -59,7 +59,7 @@
     },
     {
       "Name": "Next",
-      "UUID": "io.github.mspiechowicz.ytmusicpwa.next",
+      "UUID": "io.github.mspiechowicz.youtubemusicpwa.next",
       "Icon": "icons/next",
       "Tooltip": "Next track.",
       "Controllers": [
@@ -78,7 +78,7 @@
     },
     {
       "Name": "Playlists",
-      "UUID": "io.github.mspiechowicz.ytmusicpwa.playlists",
+      "UUID": "io.github.mspiechowicz.youtubemusicpwa.playlists",
       "Icon": "icons/playlists",
       "Tooltip": "Opens your playlists in YouTube Music.",
       "Controllers": [
